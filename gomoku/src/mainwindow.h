@@ -19,7 +19,11 @@ public:
 private slots:
     void onStartGame();
     void onUndoMove();
+    void onRedoMove();
     void onRestartGame();
+    void onSaveGame();
+    void onLoadGame();
+    void onShowStats();
     void onBoardUpdated();
     void onGameOver(GameState state);
     void onCurrentPlayerChanged(Player player);

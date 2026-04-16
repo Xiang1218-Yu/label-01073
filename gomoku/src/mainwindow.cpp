@@ -26,7 +26,7 @@ void MainWindow::setupUI()
 {
     // 设置窗口属性
     setWindowTitle("五子棋 - Gomoku");
-    setFixedSize(920, 720);
+    setFixedSize(1000, 720);
     
     // 设置窗口背景
     setStyleSheet(R"(
@@ -62,7 +62,7 @@ void MainWindow::setupUI()
     // 控制面板容器
     QWidget* panelContainer = new QWidget();
     panelContainer->setObjectName("panelContainer");
-    panelContainer->setFixedWidth(220);
+    panelContainer->setFixedWidth(300);
     panelContainer->setStyleSheet(R"(
         #panelContainer {
             background-color: #f8f9fa;
@@ -86,8 +86,16 @@ void MainWindow::setupConnections()
             this, &MainWindow::onStartGame);
     connect(m_controlPanel, &ControlPanel::undoClicked, 
             this, &MainWindow::onUndoMove);
+    connect(m_controlPanel, &ControlPanel::redoClicked, 
+            this, &MainWindow::onRedoMove);
     connect(m_controlPanel, &ControlPanel::restartClicked, 
             this, &MainWindow::onRestartGame);
+    connect(m_controlPanel, &ControlPanel::saveGameClicked, 
+            this, &MainWindow::onSaveGame);
+    connect(m_controlPanel, &ControlPanel::loadGameClicked, 
+            this, &MainWindow::onLoadGame);
+    connect(m_controlPanel, &ControlPanel::showStatsClicked, 
+            this, &MainWindow::onShowStats);
     
     // 游戏控制器信号
     connect(m_controller, &GameController::boardUpdated, 
@@ -152,6 +160,15 @@ void MainWindow::onStartGame()
 void MainWindow::onUndoMove()
 {
     m_controller->undoMove();
+    // 更新重做按钮状态
+    m_controlPanel->setRedoEnabled(m_controller->canRedo());
+}
+
+void MainWindow::onRedoMove()
+{
+    m_controller->redoMove();
+    // 更新重做按钮状态
+    m_controlPanel->setRedoEnabled(m_controller->canRedo());
 }
 
 void MainWindow::onRestartGame()
@@ -215,6 +232,83 @@ void MainWindow::onCurrentPlayerChanged(Player player)
 void MainWindow::onCellClicked(int row, int col)
 {
     m_controller->makeMove(row, col);
+    // 有新落子后清空重做栈，禁用重做按钮
+    m_controlPanel->setRedoEnabled(false);
+}
+
+void MainWindow::onSaveGame()
+{
+    m_controller->saveGame();
+    
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle("保存成功");
+    msgBox.setText("游戏已保存到本地，下次启动可加载！");
+    msgBox.setIcon(QMessageBox::Information);
+    msgBox.addButton("确定", QMessageBox::AcceptRole);
+    msgBox.exec();
+}
+
+void MainWindow::onLoadGame()
+{
+    if (m_controller->loadGame()) {
+        m_board->setInteractive(true);
+        m_controlPanel->setGameStarted(true);
+        m_controlPanel->setGameState(m_controller->getGameState());
+        m_controlPanel->setCurrentPlayer(m_controller->getCurrentPlayer());
+        m_controlPanel->setRedoEnabled(m_controller->canRedo());
+        
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle("加载成功");
+        msgBox.setText("游戏已成功加载！");
+        msgBox.setIcon(QMessageBox::Information);
+        msgBox.addButton("确定", QMessageBox::AcceptRole);
+        msgBox.exec();
+    } else {
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle("加载失败");
+        msgBox.setText("未找到存档文件！");
+        msgBox.setIcon(QMessageBox::Warning);
+        msgBox.addButton("确定", QMessageBox::AcceptRole);
+        msgBox.exec();
+    }
+}
+
+void MainWindow::onShowStats()
+{
+    const PlayerStats& blackStats = m_controller->getPlayerStats(Player::Black);
+    const PlayerStats& whiteStats = m_controller->getPlayerStats(Player::White);
+    
+    double blackWinRate = blackStats.totalGames > 0 
+        ? (blackStats.winCount * 100.0 / blackStats.totalGames) : 0.0;
+    double whiteWinRate = whiteStats.totalGames > 0 
+        ? (whiteStats.winCount * 100.0 / whiteStats.totalGames) : 0.0;
+    
+    QString statsText = QString(
+        "<h3>玩家统计数据</h3>"
+        "<table width='100%' cellpadding='4'>"
+        "<tr><th width='40%'></th><th width='30%' style='color:#2c3e50;'>黑棋</th><th width='30%' style='color:#2c3e50;'>白棋</th></tr>"
+        "<tr><td>总对局数</td><td align='center'>%1</td><td align='center'>%2</td></tr>"
+        "<tr><td>胜利次数</td><td align='center'>%3</td><td align='center'>%4</td></tr>"
+        "<tr><td>失败次数</td><td align='center'>%5</td><td align='center'>%6</td></tr>"
+        "<tr><td>平局次数</td><td align='center'>%7</td><td align='center'>%8</td></tr>"
+        "<tr><td>胜率</td><td align='center'>%9%</td><td align='center'>%10%</td></tr>"
+        "<tr><td>当前连胜</td><td align='center'>%11</td><td align='center'>%12</td></tr>"
+        "<tr><td>最大连胜</td><td align='center'>%13</td><td align='center'>%14</td></tr>"
+        "</table>"
+    ).arg(blackStats.totalGames).arg(whiteStats.totalGames)
+     .arg(blackStats.winCount).arg(whiteStats.winCount)
+     .arg(blackStats.loseCount).arg(whiteStats.loseCount)
+     .arg(blackStats.drawCount).arg(whiteStats.drawCount)
+     .arg(QString::number(blackWinRate, 'f', 1)).arg(QString::number(whiteWinRate, 'f', 1))
+     .arg(blackStats.currentWinStreak).arg(whiteStats.currentWinStreak)
+     .arg(blackStats.maxWinStreak).arg(whiteStats.maxWinStreak);
+    
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle("玩家统计");
+    msgBox.setText(statsText);
+    msgBox.setIcon(QMessageBox::Information);
+    msgBox.addButton("确定", QMessageBox::AcceptRole);
+    msgBox.exec();
 }
 
 } // namespace Gomoku

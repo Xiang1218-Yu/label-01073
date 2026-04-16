@@ -2,6 +2,8 @@
 #define GAMECONTROLLER_H
 
 #include <QObject>
+#include <QStack>
+#include <QSettings>
 #include "types.h"
 #include "gamelogic.h"
 #include "aiplayer.h"
@@ -24,6 +26,9 @@ public:
     // 悔棋
     void undoMove();
     
+    // 重做
+    void redoMove();
+    
     // 获取当前玩家
     Player getCurrentPlayer() const { return m_currentPlayer; }
     
@@ -36,8 +41,32 @@ public:
     // 获取棋盘数据
     const BoardData& getBoardData() const;
     
+    // 获取落子历史
+    const QVector<Move>& getMoveHistory() const { return m_moveHistory; }
+    
+    // 获取玩家统计数据
+    const PlayerStats& getPlayerStats(Player player) const;
+    
     // 游戏是否进行中
     bool isPlaying() const { return m_gameState == GameState::Playing; }
+    
+    // 是否可以撤销
+    bool canUndo() const { return !m_moveHistory.isEmpty(); }
+    
+    // 是否可以重做
+    bool canRedo() const { return !m_redoStack.isEmpty(); }
+    
+    // 保存游戏存档
+    void saveGame() const;
+    
+    // 加载游戏存档
+    bool loadGame();
+    
+    // 保存玩家统计数据
+    void savePlayerStats() const;
+    
+    // 加载玩家统计数据
+    void loadPlayerStats();
 
 signals:
     // 棋盘更新信号
@@ -69,6 +98,15 @@ private:
     GameState m_gameState;
     Player m_currentPlayer;
     Player m_humanPlayer;
+    
+    QVector<Move> m_moveHistory; // 落子历史
+    QStack<Move> m_redoStack;    // 重做栈
+    
+    PlayerStats m_blackStats; // 黑棋统计数据
+    PlayerStats m_whiteStats; // 白棋统计数据
+    
+    // 更新玩家统计数据
+    void updatePlayerStats(GameState result);
 };
 
 } // namespace Gomoku
