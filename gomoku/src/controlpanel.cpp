@@ -15,8 +15,8 @@ ControlPanel::ControlPanel(QWidget *parent)
 void ControlPanel::setupUI()
 {
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
-    mainLayout->setSpacing(16);
-    mainLayout->setContentsMargins(16, 16, 16, 16);
+    mainLayout->setSpacing(10);
+    mainLayout->setContentsMargins(12, 12, 12, 12);
     
     // 标题
     m_titleLabel = new QLabel("五子棋");
@@ -67,7 +67,7 @@ void ControlPanel::setupUI()
     QGroupBox* actionGroup = new QGroupBox("操作");
     actionGroup->setObjectName("actionGroup");
     QVBoxLayout* actionLayout = new QVBoxLayout(actionGroup);
-    actionLayout->setSpacing(12);
+    actionLayout->setSpacing(8);
     
     m_startButton = new QPushButton("开始游戏");
     m_startButton->setObjectName("startButton");
@@ -78,14 +78,31 @@ void ControlPanel::setupUI()
     m_undoButton->setCursor(Qt::PointingHandCursor);
     m_undoButton->setEnabled(false);
     
+    m_redoButton = new QPushButton("重做");
+    m_redoButton->setObjectName("redoButton");
+    m_redoButton->setCursor(Qt::PointingHandCursor);
+    m_redoButton->setEnabled(false);
+    
     m_restartButton = new QPushButton("重新开始");
     m_restartButton->setObjectName("restartButton");
     m_restartButton->setCursor(Qt::PointingHandCursor);
     m_restartButton->setEnabled(false);
     
+    m_saveButton = new QPushButton("保存游戏");
+    m_saveButton->setObjectName("saveButton");
+    m_saveButton->setCursor(Qt::PointingHandCursor);
+    m_saveButton->setEnabled(false);
+    
+    m_loadButton = new QPushButton("读取存档");
+    m_loadButton->setObjectName("loadButton");
+    m_loadButton->setCursor(Qt::PointingHandCursor);
+    
     actionLayout->addWidget(m_startButton);
     actionLayout->addWidget(m_undoButton);
+    actionLayout->addWidget(m_redoButton);
     actionLayout->addWidget(m_restartButton);
+    actionLayout->addWidget(m_saveButton);
+    actionLayout->addWidget(m_loadButton);
     mainLayout->addWidget(actionGroup);
     
     // 弹性空间
@@ -100,7 +117,10 @@ void ControlPanel::setupUI()
     // 连接信号
     connect(m_startButton, &QPushButton::clicked, this, &ControlPanel::startGameClicked);
     connect(m_undoButton, &QPushButton::clicked, this, &ControlPanel::undoClicked);
+    connect(m_redoButton, &QPushButton::clicked, this, &ControlPanel::redoClicked);
     connect(m_restartButton, &QPushButton::clicked, this, &ControlPanel::restartClicked);
+    connect(m_saveButton, &QPushButton::clicked, this, &ControlPanel::saveGameClicked);
+    connect(m_loadButton, &QPushButton::clicked, this, &ControlPanel::loadGameClicked);
 }
 
 void ControlPanel::setupStyles()
@@ -161,11 +181,12 @@ void ControlPanel::setupStyles()
         }
         
         QPushButton {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
-            padding: 10px 20px;
-            border-radius: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
             border: none;
+            min-height: 24px;
         }
         
         #startButton {
@@ -217,6 +238,53 @@ void ControlPanel::setupStyles()
         
         #restartButton:disabled {
             background-color: #ffcc80;
+        }
+        
+        #redoButton {
+            background-color: #9c27b0;
+            color: white;
+        }
+        
+        #redoButton:hover {
+            background-color: #7b1fa2;
+        }
+        
+        #redoButton:pressed {
+            background-color: #6a1b9a;
+        }
+        
+        #redoButton:disabled {
+            background-color: #ce93d8;
+        }
+        
+        #saveButton {
+            background-color: #00bcd4;
+            color: white;
+        }
+        
+        #saveButton:hover {
+            background-color: #00acc1;
+        }
+        
+        #saveButton:pressed {
+            background-color: #0097a7;
+        }
+        
+        #saveButton:disabled {
+            background-color: #80deea;
+        }
+        
+        #loadButton {
+            background-color: #673ab7;
+            color: white;
+        }
+        
+        #loadButton:hover {
+            background-color: #5e35b1;
+        }
+        
+        #loadButton:pressed {
+            background-color: #512da8;
         }
         
         #copyrightLabel {
@@ -278,7 +346,9 @@ void ControlPanel::setGameStarted(bool started)
 {
     m_startButton->setEnabled(!started);
     m_undoButton->setEnabled(started);
+    m_redoButton->setEnabled(started);
     m_restartButton->setEnabled(started);
+    m_saveButton->setEnabled(started);
     // 游戏进行中禁止切换模式
     m_pvpRadio->setEnabled(!started);
     m_pveRadio->setEnabled(!started);
@@ -288,7 +358,9 @@ void ControlPanel::setGameEnded()
 {
     m_startButton->setEnabled(true);
     m_undoButton->setEnabled(false);
+    m_redoButton->setEnabled(false);
     m_restartButton->setEnabled(false);
+    m_saveButton->setEnabled(false);
     m_pvpRadio->setEnabled(true);
     m_pveRadio->setEnabled(true);
 }

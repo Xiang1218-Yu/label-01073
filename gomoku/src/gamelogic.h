@@ -38,6 +38,27 @@ public:
     
     // 获取历史记录
     const QVector<Move>& getHistory() const { return m_history; }
+    
+    // 获取当前历史索引
+    int getCurrentHistoryIndex() const { return m_currentHistoryIndex; }
+    
+    // 设置棋盘数据（用于读档）
+    void setBoardData(const BoardData& board);
+    
+    // 设置历史记录（用于读档）
+    void setHistory(const QVector<Move>& history, int currentIndex);
+    
+    // 重做
+    bool redoMove();
+    
+    // 是否可以撤销
+    bool canUndo() const;
+    
+    // 是否可以重做
+    bool canRedo() const;
+    
+    // 获取落子数
+    int getMoveCount() const { return m_moveCount; }
 
 private:
     // 检查某方向是否连成五子
@@ -45,6 +66,7 @@ private:
     
     BoardData m_board;
     QVector<Move> m_history;
+    int m_currentHistoryIndex;  // 当前历史索引（用于撤销重做）
     int m_moveCount;
 };
 

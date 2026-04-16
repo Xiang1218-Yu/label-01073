@@ -5,6 +5,7 @@
 #include "types.h"
 #include "gamelogic.h"
 #include "aiplayer.h"
+#include "gamepersistence.h"
 
 namespace Gomoku {
 
@@ -21,8 +22,17 @@ public:
     // 落子
     void makeMove(int row, int col);
     
-    // 悔棋
+    // 悔棋（撤销）
     void undoMove();
+    
+    // 重做
+    void redoMove();
+    
+    // 是否可以撤销
+    bool canUndo() const;
+    
+    // 是否可以重做
+    bool canRedo() const;
     
     // 获取当前玩家
     Player getCurrentPlayer() const { return m_currentPlayer; }
@@ -38,6 +48,18 @@ public:
     
     // 游戏是否进行中
     bool isPlaying() const { return m_gameState == GameState::Playing; }
+    
+    // 获取历史记录
+    const QVector<Move>& getMoveHistory() const;
+    
+    // 获取当前历史索引
+    int getCurrentHistoryIndex() const;
+    
+    // 从存档数据恢复游戏
+    void restoreFromSave(const GameSaveData& saveData);
+    
+    // 获取当前游戏存档数据
+    GameSaveData getSaveData() const;
 
 signals:
     // 棋盘更新信号
