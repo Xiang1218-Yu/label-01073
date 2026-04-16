@@ -53,6 +53,32 @@ struct Move {
 // 棋盘状态类型
 using BoardData = QVector<QVector<Player>>;
 
+// 玩家统计数据
+struct PlayerStats {
+    int totalGames;    // 总对局数
+    int winCount;      // 胜利次数
+    int loseCount;     // 失败次数
+    int drawCount;     // 平局次数
+    int maxWinStreak;  // 最大连胜
+    int currentWinStreak; // 当前连胜
+    
+    PlayerStats() 
+        : totalGames(0), winCount(0), loseCount(0), drawCount(0),
+          maxWinStreak(0), currentWinStreak(0) {}
+};
+
+// 对局存档数据
+struct GameArchive {
+    GameMode gameMode;         // 游戏模式
+    QVector<Move> moveHistory; // 落子历史
+    Player currentPlayer;      // 当前玩家
+    GameState gameState;       // 游戏状态
+    
+    GameArchive() 
+        : gameMode(GameMode::PVP), currentPlayer(Player::Black), 
+          gameState(GameState::NotStarted) {}
+};
+
 // 获取对手
 inline Player getOpponent(Player p) {
     if (p == Player::Black) return Player::White;

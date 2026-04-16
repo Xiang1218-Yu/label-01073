@@ -30,11 +30,18 @@ public:
     
     // 游戏结束，允许切换模式
     void setGameEnded();
+    
+    // 设置重做按钮状态
+    void setRedoEnabled(bool enabled);
 
 signals:
     void startGameClicked();
     void undoClicked();
+    void redoClicked();
     void restartClicked();
+    void saveGameClicked();
+    void loadGameClicked();
+    void showStatsClicked();
 
 private:
     void setupUI();
@@ -51,7 +58,11 @@ private:
     
     QPushButton* m_startButton;
     QPushButton* m_undoButton;
+    QPushButton* m_redoButton;
     QPushButton* m_restartButton;
+    QPushButton* m_saveButton;
+    QPushButton* m_loadButton;
+    QPushButton* m_statsButton;
 };
 
 } // namespace Gomoku
