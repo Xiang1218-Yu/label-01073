@@ -6,6 +6,7 @@
 #include <QLabel>
 #include <QRadioButton>
 #include <QButtonGroup>
+#include <QComboBox>
 #include "types.h"
 
 namespace Gomoku {
@@ -30,10 +31,24 @@ public:
     
     // 游戏结束，允许切换模式
     void setGameEnded();
+    
+    // 设置撤销/重做按钮状态
+    void setUndoEnabled(bool enabled);
+    void setRedoEnabled(bool enabled);
+    
+    // 更新存档列表
+    void updateSaveList(const QStringList& saveNames);
+    
+    // 获取当前选中的存档名称
+    QString getSelectedSave() const;
 
 signals:
     void startGameClicked();
     void undoClicked();
+    void redoClicked();
+    void saveGameClicked();
+    void loadGameClicked();
+    void deleteSaveClicked();
     void restartClicked();
 
 private:
@@ -51,7 +66,14 @@ private:
     
     QPushButton* m_startButton;
     QPushButton* m_undoButton;
+    QPushButton* m_redoButton;
     QPushButton* m_restartButton;
+    
+    // 存档相关控件
+    QComboBox* m_saveComboBox;
+    QPushButton* m_saveButton;
+    QPushButton* m_loadButton;
+    QPushButton* m_deleteButton;
 };
 
 } // namespace Gomoku

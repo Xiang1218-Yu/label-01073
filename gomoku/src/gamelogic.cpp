@@ -4,6 +4,7 @@ namespace Gomoku {
 
 GameLogic::GameLogic(QObject *parent)
     : QObject(parent)
+    , m_historyIndex(-1)
     , m_moveCount(0)
 {
     reset();
@@ -20,6 +21,7 @@ void GameLogic::reset()
         }
     }
     m_history.clear();
+    m_historyIndex = -1;
     m_moveCount = 0;
 }
 
@@ -38,7 +40,14 @@ bool GameLogic::placePiece(int row, int col, Player player)
     }
     
     m_board[row][col] = player;
+    
+    // 新落子时，删除当前索引之后的历史记录（重做历史被清除）
+    if (m_historyIndex < m_history.size() - 1) {
+        m_history = m_history.mid(0, m_historyIndex + 1);
+    }
+    
     m_history.append(Move(row, col, player));
+    m_historyIndex++;
     m_moveCount++;
     
     return true;
@@ -104,17 +113,67 @@ bool GameLogic::isDraw() const
     return m_moveCount >= BOARD_SIZE * BOARD_SIZE;
 }
 
+bool GameLogic::canUndo() const
+{
+    return m_historyIndex >= 0;
+}
+
+bool GameLogic::canRedo() const
+{
+    return m_historyIndex < m_history.size() - 1;
+}
+
 bool GameLogic::undoMove()
 {
-    if (m_history.isEmpty()) {
+    if (!canUndo()) {
         return false;
     }
     
-    Move lastMove = m_history.takeLast();
+    Move lastMove = m_history[m_historyIndex];
     m_board[lastMove.row][lastMove.col] = Player::None;
+    m_historyIndex--;
     m_moveCount--;
     
     return true;
+}
+
+bool GameLogic::redoMove()
+{
+    if (!canRedo()) {
+        return false;
+    }
+    
+    m_historyIndex++;
+    Move nextMove = m_history[m_historyIndex];
+    m_board[nextMove.row][nextMove.col] = nextMove.player;
+    m_moveCount++;
+    
+    return true;
+}
+
+void GameLogic::rebuildBoardFromHistory()
+{
+    // 清空棋盘
+    for (int i = 0; i < BOARD_SIZE; ++i) {
+        for (int j = 0; j < BOARD_SIZE; ++j) {
+            m_board[i][j] = Player::None;
+        }
+    }
+    
+    // 根据历史索引重建棋盘
+    m_moveCount = 0;
+    for (int i = 0; i <= m_historyIndex; ++i) {
+        const Move& move = m_history[i];
+        m_board[move.row][move.col] = move.player;
+        m_moveCount++;
+    }
+}
+
+void GameLogic::restoreFromHistory(const QVector<Move>& history, int index)
+{
+    m_history = history;
+    m_historyIndex = index;
+    rebuildBoardFromHistory();
 }
 
 } // namespace Gomoku
