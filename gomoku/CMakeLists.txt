@@ -20,6 +20,8 @@ set(SOURCES
     src/gamelogic.cpp
     src/aiplayer.cpp
     src/controlpanel.cpp
+    src/spanel.cpp
+    src/datamanager.cpp
 )
 
 # 头文件
@@ -30,6 +32,8 @@ set(HEADERS
     src/gamelogic.h
     src/aiplayer.h
     src/controlpanel.h
+    src/spanel.h
+    src/datamanager.h
     src/types.h
 )
 

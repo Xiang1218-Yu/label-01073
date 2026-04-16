@@ -33,19 +33,38 @@ public:
     // 获取指定位置的棋子
     Player getPiece(int row, int col) const;
     
-    // 悔棋
+    // 撤销一步
     bool undoMove();
+    
+    // 重做一步
+    bool redoMove();
+    
+    // 是否可以撤销
+    bool canUndo() const;
+    
+    // 是否可以重做
+    bool canRedo() const;
     
     // 获取历史记录
     const QVector<Move>& getHistory() const { return m_history; }
+    
+    // 获取当前历史索引
+    int getHistoryIndex() const { return m_historyIndex; }
+    
+    // 根据历史记录恢复棋盘状态
+    void restoreFromHistory(const QVector<Move>& history, int index);
 
 private:
     // 检查某方向是否连成五子
     int countDirection(int row, int col, int dRow, int dCol, Player player) const;
     
-    BoardData m_board;
-    QVector<Move> m_history;
-    int m_moveCount;
+    // 根据索引重建棋盘
+    void rebuildBoardFromHistory();
+    
+    BoardData m_board;           // 棋盘数据
+    QVector<Move> m_history;     // 完整历史记录
+    int m_historyIndex;          // 当前历史索引（-1表示无历史）
+    int m_moveCount;             // 当前落子数
 };
 
 } // namespace Gomoku

@@ -3,6 +3,8 @@
 
 #include <QPoint>
 #include <QVector>
+#include <QString>
+#include <QDateTime>
 
 namespace Gomoku {
 
@@ -52,6 +54,46 @@ struct Move {
 
 // 棋盘状态类型
 using BoardData = QVector<QVector<Player>>;
+
+// 玩家统计数据结构
+struct PlayerStatistics {
+    int totalGames;       // 总对局数
+    int blackWins;        // 黑棋获胜次数
+    int whiteWins;        // 白棋获胜次数
+    int draws;            // 平局次数
+    int pvpGames;         // 人人对局数
+    int pveGames;         // 人机对局数
+    
+    PlayerStatistics()
+        : totalGames(0), blackWins(0), whiteWins(0), draws(0)
+        , pvpGames(0), pveGames(0) {}
+    
+    // 计算胜率
+    double getWinRate(Player player) const {
+        if (totalGames == 0) return 0.0;
+        int wins = (player == Player::Black) ? blackWins : whiteWins;
+        return static_cast<double>(wins) / totalGames * 100.0;
+    }
+};
+
+// 游戏存档数据结构
+struct GameSaveData {
+    QString saveName;              // 存档名称
+    QDateTime saveTime;            // 存档时间
+    GameMode gameMode;             // 游戏模式
+    GameState gameState;           // 游戏状态
+    Player currentPlayer;          // 当前玩家
+    Player humanPlayer;            // 人类玩家（PVE模式）
+    QVector<Move> moveHistory;     // 落子历史
+    int historyIndex;              // 当前历史索引（用于撤销重做）
+    
+    GameSaveData()
+        : gameMode(GameMode::PVP)
+        , gameState(GameState::NotStarted)
+        , currentPlayer(Player::Black)
+        , humanPlayer(Player::Black)
+        , historyIndex(-1) {}
+};
 
 // 获取对手
 inline Player getOpponent(Player p) {

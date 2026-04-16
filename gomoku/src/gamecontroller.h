@@ -5,6 +5,7 @@
 #include "types.h"
 #include "gamelogic.h"
 #include "aiplayer.h"
+#include "datamanager.h"
 
 namespace Gomoku {
 
@@ -21,8 +22,35 @@ public:
     // 落子
     void makeMove(int row, int col);
     
-    // 悔棋
+    // 撤销一步
     void undoMove();
+    
+    // 重做一步
+    void redoMove();
+    
+    // 是否可以撤销
+    bool canUndo() const;
+    
+    // 是否可以重做
+    bool canRedo() const;
+    
+    // 保存游戏
+    bool saveGame(const QString& saveName);
+    
+    // 加载游戏
+    bool loadGame(const QString& saveName);
+    
+    // 获取存档列表
+    QStringList getSaveList();
+    
+    // 删除存档
+    bool deleteSave(const QString& saveName);
+    
+    // 获取统计数据
+    const PlayerStatistics& getStatistics() const { return m_statistics; }
+    
+    // 重置统计数据
+    void resetStatistics();
     
     // 获取当前玩家
     Player getCurrentPlayer() const { return m_currentPlayer; }
@@ -38,6 +66,13 @@ public:
     
     // 游戏是否进行中
     bool isPlaying() const { return m_gameState == GameState::Playing; }
+    
+    // 游戏是否已结束
+    bool isGameEnded() const { 
+        return m_gameState == GameState::BlackWin || 
+               m_gameState == GameState::WhiteWin || 
+               m_gameState == GameState::Draw; 
+    }
 
 signals:
     // 棋盘更新信号
@@ -51,6 +86,12 @@ signals:
     
     // 游戏开始信号
     void gameStarted();
+    
+    // 统计数据更新信号
+    void statisticsUpdated();
+    
+    // 撤销重做状态变化信号
+    void undoRedoStateChanged();
 
 private slots:
     // AI 落子
@@ -63,12 +104,23 @@ private:
     // 检查游戏结束
     void checkGameEnd(int row, int col);
     
-    GameLogic* m_logic;
-    AIPlayer* m_ai;
-    GameMode m_gameMode;
-    GameState m_gameState;
-    Player m_currentPlayer;
-    Player m_humanPlayer;
+    // 更新统计数据
+    void updateStatistics(GameState result);
+    
+    // 保存统计数据
+    void saveStatistics();
+    
+    // 加载统计数据
+    void loadStatistics();
+    
+    GameLogic* m_logic;           // 游戏逻辑
+    AIPlayer* m_ai;                // AI玩家
+    DataManager* m_dataManager;    // 数据管理器
+    PlayerStatistics m_statistics; // 玩家统计数据
+    GameMode m_gameMode;           // 游戏模式
+    GameState m_gameState;         // 游戏状态
+    Player m_currentPlayer;        // 当前玩家
+    Player m_humanPlayer;          // 人类玩家（PVE模式）
 };
 
 } // namespace Gomoku
