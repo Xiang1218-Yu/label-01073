@@ -34,7 +34,10 @@ public:
 signals:
     void startGameClicked();
     void undoClicked();
+    void redoClicked();
     void restartClicked();
+    void saveGameClicked();
+    void loadGameClicked();
 
 private:
     void setupUI();
@@ -51,7 +54,10 @@ private:
     
     QPushButton* m_startButton;
     QPushButton* m_undoButton;
+    QPushButton* m_redoButton;
     QPushButton* m_restartButton;
+    QPushButton* m_saveButton;
+    QPushButton* m_loadButton;
 };
 
 } // namespace Gomoku

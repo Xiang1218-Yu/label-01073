@@ -20,6 +20,8 @@ set(SOURCES
     src/gamelogic.cpp
     src/aiplayer.cpp
     src/controlpanel.cpp
+    src/gamepersistence.cpp
+    src/statspanel.cpp
 )
 
 # 头文件
@@ -31,6 +33,8 @@ set(HEADERS
     src/aiplayer.h
     src/controlpanel.h
     src/types.h
+    src/gamepersistence.h
+    src/statspanel.h
 )
 
 # 创建可执行文件

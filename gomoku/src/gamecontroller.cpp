@@ -149,4 +149,85 @@ const BoardData& GameController::getBoardData() const
     return m_logic->getBoardData();
 }
 
+void GameController::redoMove()
+{
+    if (m_gameState != GameState::Playing) {
+        return;
+    }
+    
+    if (m_gameMode == GameMode::PVE) {
+        // PVE 模式重做两步（玩家和 AI 各一步）
+        if (m_logic->redoMove()) {
+            m_logic->redoMove();
+            m_currentPlayer = m_humanPlayer;
+        }
+    } else {
+        // PVP 模式重做一步
+        if (m_logic->redoMove()) {
+            switchPlayer();
+        }
+    }
+    
+    qDebug() << "Redo move, current player:" << playerName(m_currentPlayer);
+    
+    emit boardUpdated();
+    emit currentPlayerChanged(m_currentPlayer);
+}
+
+bool GameController::canUndo() const
+{
+    if (m_gameMode == GameMode::PVE) {
+        return m_logic->canUndo() && m_logic->getCurrentHistoryIndex() >= 1;
+    }
+    return m_logic->canUndo();
+}
+
+bool GameController::canRedo() const
+{
+    if (m_gameMode == GameMode::PVE) {
+        return m_logic->canRedo() && m_logic->getCurrentHistoryIndex() < m_logic->getHistory().size() - 2;
+    }
+    return m_logic->canRedo();
+}
+
+const QVector<Move>& GameController::getMoveHistory() const
+{
+    return m_logic->getHistory();
+}
+
+int GameController::getCurrentHistoryIndex() const
+{
+    return m_logic->getCurrentHistoryIndex();
+}
+
+GameSaveData GameController::getSaveData() const
+{
+    GameSaveData saveData;
+    saveData.boardData = getBoardData();
+    saveData.moveHistory = getMoveHistory();
+    saveData.currentHistoryIndex = getCurrentHistoryIndex();
+    saveData.currentPlayer = m_currentPlayer;
+    saveData.gameState = m_gameState;
+    saveData.gameMode = m_gameMode;
+    return saveData;
+}
+
+void GameController::restoreFromSave(const GameSaveData& saveData)
+{
+    m_gameMode = saveData.gameMode;
+    m_gameState = saveData.gameState;
+    m_currentPlayer = saveData.currentPlayer;
+    m_humanPlayer = Player::Black;  // 默认人类玩家执黑
+    
+    m_logic->reset();
+    m_logic->setBoardData(saveData.boardData);
+    m_logic->setHistory(saveData.moveHistory, saveData.currentHistoryIndex);
+    
+    qDebug() << "Game restored from save";
+    
+    emit gameStarted();
+    emit boardUpdated();
+    emit currentPlayerChanged(m_currentPlayer);
+}
+
 } // namespace Gomoku
